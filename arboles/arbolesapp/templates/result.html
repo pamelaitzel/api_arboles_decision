@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Resultados de Modelado</title>
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    :root{
+      --bg: #0f172a;      /* slate-900 */
+      --card: #111827;    /* gray-900 */
+      --muted: #9ca3af;   /* gray-400 */
+      --accent: #38bdf8;  /* sky-400 */
+      --accent-2: #34d399;/* emerald-400 */
+    }
+    body{background: radial-gradient(1200px 600px at 20% -10%, #1f2937 0%, var(--bg) 40%);}
+    .navbar{background: rgba(15,23,42,.7) !important; backdrop-filter: blur(10px);}
+    .brand-dot{width:10px;height:10px;border-radius:50%;background:var(--accent);display:inline-block;margin-right:.5rem;}
+    .page-title{color:#fff;}
+    .subtle{color:var(--muted);}
+    .card{background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01)); border: 1px solid rgba(255,255,255,.08); color:#e5e7eb;}
+    .chip{display:inline-flex;align-items:center;gap:.35rem;border:1px solid rgba(255,255,255,.12); padding:.35rem .6rem;border-radius:999px;color:#e5e7eb;font-size:.85rem}
+    .chip .dot{width:8px;height:8px;border-radius:50%;background:var(--accent-2);}
+    pre{white-space:pre-wrap; word-break:break-word; background:#0b1220; color:#d1d5db; border-radius:.5rem; padding:1rem; border:1px solid rgba(255,255,255,.06);}
+    .table thead th{color:#cbd5e1;border-bottom-color:rgba(255,255,255,.1)}
+    .table{color:#e5e7eb;}
+    .table>:not(caption)>*>*{background:transparent;}
+    .btn-outline-light{border-color:rgba(255,255,255,.3)}
+    .metric{font-variant-numeric: tabular-nums;}
+    .img-wrap{background:#0b1220;border:1px solid rgba(255,255,255,.08); border-radius:.75rem; padding:1rem; display:flex; justify-content:center}
+    .footer-note{color:#94a3b8}
+    a, a:hover{color: var(--accent);}
+    /* Asegura que el SVG no desborde */
+    .svg-container svg{max-width:100%; height:auto;}
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-dark">
+    <div class="container-fluid">
+      <span class="navbar-brand mb-0 h1">
+        <span class="brand-dot"></span> Análisis de Tráfico • Modelos ML
+      </span>
+      <span class="chip"><span class="dot"></span> Sesión activa</span>
+    </div>
+  </nav>
+
+  <main class="container py-4">
+
+    <header class="mb-4">
+      <h1 class="page-title h2 mb-1">Resultados y Reportes</h1>
+      <p class="subtle mb-0">Visualización de datos, métricas de clasificación y regresión, y artefactos del modelo.</p>
+    </header>
+
+    <!-- KPIs principales -->
+    <section class="row g-3 mb-4">
+      <div class="col-12 col-md-6">
+        <div class="card h-100">
+          <div class="card-body">
+            <h5 class="card-title">Clasificación · F1 (Entrenamiento)</h5>
+            <p class="metric fs-5 mb-0">{{ f1_score_train_result }}</p>
+            <small class="subtle">Comparativa RandomForest sin/with escalado</small>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-md-6">
+        <div class="card h-100">
+          <div class="card-body">
+            <h5 class="card-title">Clasificación · F1 (Validación)</h5>
+            <p class="metric fs-5 mb-0">{{ f1_score_val_result }}</p>
+            <small class="subtle">Árbol de decisión sin/with escalado</small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tabs principales -->
+    <ul class="nav nav-pills mb-3" id="pills-tab" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="pills-datos-tab" data-bs-toggle="pill" data-bs-target="#pills-datos" type="button" role="tab">Datos</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="pills-modelos-tab" data-bs-toggle="pill" data-bs-target="#pills-modelos" type="button" role="tab">Modelos · Clasificación</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="pills-regresion-tab" data-bs-toggle="pill" data-bs-target="#pills-regresion" type="button" role="tab">Regresión</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="pills-arbol-tab" data-bs-toggle="pill" data-bs-target="#pills-arbol" type="button" role="tab">Árbol · DOT</button>
+      </li>
+    </ul>
+
+    <div class="tab-content" id="pills-tabContent">
+      <!-- TAB: Datos -->
+      <div class="tab-pane fade show active" id="pills-datos" role="tabpanel" aria-labelledby="pills-datos-tab" tabindex="0">
+        <div class="row g-3">
+          <div class="col-12 col-xl-6">
+            <div class="card h-100">
+              <div class="card-body">
+                <h5 class="card-title">Vista previa (Top 20)</h5>
+                <div class="table-responsive">
+                  {{ head_table_html|safe }}
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-xl-6">
+            <div class="card h-100">
+              <div class="card-body">
+                <h5 class="card-title">Información del DataFrame</h5>
+                <pre>{{ info_text }}</pre>
+                <h6 class="mt-3">Distribución de clases</h6>
+                <pre>{{ class_counts_text }}</pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 col-xl-6">
+            <div class="card h-100">
+              <div class="card-body">
+                <h5 class="card-title">Matriz de correlación</h5>
+                <div class="table-responsive">
+                  {{ correlation_result|safe }}
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-xl-6">
+            <div class="card h-100">
+              <div class="card-body">
+                <h5 class="card-title">Correlaciones con <code>calss</code> &gt; 0.05</h5>
+                <div class="table-responsive">
+                  {{ filtered_corr_matrix|safe }}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 col-xl-6">
+            <div class="card h-100">
+              <div class="card-body">
+                <h5 class="card-title">Datos escalados (muestra)</h5>
+                <div class="table-responsive">
+                  {{ scaled_table_html|safe }}
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-xl-6">
+            <div class="card h-100">
+              <div class="card-body">
+                <h5 class="card-title">Descripción (train escalado)</h5>
+                <div class="table-responsive">
+                  {{ X_train_scaled_desc|safe }}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div><!-- /TAB Datos -->
+
+      <!-- TAB: Modelos Clasificación -->
+      <div class="tab-pane fade" id="pills-modelos" role="tabpanel" aria-labelledby="pills-modelos-tab" tabindex="0">
+        <div class="row g-3">
+          <div class="col-12 col-xl-6">
+            <div class="card h-100">
+              <div class="card-body">
+                <h5 class="card-title">Límite de decisión (2D)</h5>
+                {% if decision_plot %}
+                  <div class="img-wrap">
+                    <img class="img-fluid" alt="Límite de decisión" src="data:image/png;base64,{{ decision_plot }}">
+                  </div>
+                  <small class="d-block mt-2 subtle">Características usadas: <code>min_flowpktl</code> vs <code>flow_fin</code></small>
+                {% else %}
+                  <p class="subtle mb-0">No hay gráfico disponible.</p>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 col-xl-6">
+            <div class="card h-100">
+              <div class="card-body">
+                <h5 class="card-title">Detalles del modelo</h5>
+                <ul class="mb-0">
+                  <li><strong>Árbol (no escalado):</strong> {{ clf_tree }}</li>
+                  <li><strong>Árbol (escalado):</strong> {{ clf_tree_scaled }}</li>
+                  <li><strong>RandomForest (no escalado):</strong> {{ clf_forest }}</li>
+                  <li><strong>RandomForest (escalado):</strong> {{ clf_forest_scaled }}</li>
+                </ul>
+                <hr>
+                <h6>Subconjunto de entrenamiento (2D)</h6>
+                <pre>{{ X_train_reduced }}</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div><!-- /TAB Clasificación -->
+
+      <!-- TAB: Regresión -->
+      <div class="tab-pane fade" id="pills-regresion" role="tabpanel" aria-labelledby="pills-regresion-tab" tabindex="0">
+        <div class="row g-3">
+          <div class="col-12 col-xl-5">
+            <div class="card h-100">
+              <div class="card-body">
+                <h5 class="card-title">Métricas · RandomForestRegressor</h5>
+                <ul class="mb-0">
+                  <li><strong>Entrenamiento:</strong> <span class="metric">{{ reg_metrics_train }}</span></li>
+                  <li><strong>Validación:</strong> <span class="metric">{{ reg_metrics_val }}</span></li>
+                  <li><strong>Prueba:</strong> <span class="metric">{{ reg_metrics_test }}</span></li>
+                </ul>
+                {% if not rf_reg %}
+                  <div class="alert alert-warning mt-3" role="alert">
+                    Objetivo de regresión no disponible o no numérico.
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-xl-7">
+            <div class="card h-100">
+              <div class="card-body">
+                <h5 class="card-title">Predicción vs Real (Validación)</h5>
+                {% if reg_plot_base64 %}
+                  <div class="img-wrap">
+                    <img class="img-fluid" alt="Regresión: Pred vs Real" src="data:image/png;base64,{{ reg_plot_base64 }}">
+                  </div>
+                {% else %}
+                  <p class="subtle mb-0">No hay gráfico disponible.</p>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div><!-- /TAB Regresión -->
+
+      <!-- TAB: Árbol DOT -->
+      <div class="tab-pane fade" id="pills-arbol" role="tabpanel" aria-labelledby="pills-arbol-tab" tabindex="0">
+        <div class="row g-3">
+          <div class="col-12">
+            <div class="card h-100">
+              <div class="card-body">
+                <h5 class="card-title mb-3">Árbol de decisión (Graphviz)</h5>
+
+                {% if graph_svg %}
+                  <div class="svg-container img-wrap">
+                    {{ graph_svg|safe }}
+                  </div>
+                {% elif graph_png_b64 %}
+                  <div class="img-wrap">
+                    <img class="img-fluid" alt="Árbol de decisión" src="data:image/png;base64,{{ graph_png_b64 }}">
+                  </div>
+                {% else %}
+                  <div class="alert alert-warning" role="alert">
+                    No se pudo renderizar el árbol. Revisa la instalación de Graphviz (binario <code>dot</code>).
+                  </div>
+                {% endif %}
+
+                <hr class="my-4">
+
+                <h6 class="mb-2">Contenido del archivo DOT</h6>
+                <p class="subtle">Salida literal del archivo para depuración o uso externo.</p>
+                <pre class="mb-0">{{ tree_content }}</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div><!-- /TAB DOT -->
+    </div>
+
+    <footer class="mt-4">
+      <p class="footer-note small mb-0">Tip: puedes exportar estos resultados a PDF desde tu navegador para compartirlos.</p>
+    </footer>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
